@@ -1,13 +1,29 @@
-// AOS is loaded via CDN <script> in index.html
-// This file is kept for future JS module additions
+// Year in footer
+document.getElementById('year').textContent = new Date().getFullYear();
 
-// Smooth scroll polyfill for older browsers
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', function (e) {
-    const target = document.querySelector(this.getAttribute('href'));
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+// Nav border once the page scrolls
+const nav = document.getElementById('nav');
+const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// Mobile menu
+const btn = document.getElementById('menu-btn');
+const menu = document.getElementById('menu');
+const setMenu = (open) => {
+  menu.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+};
+btn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+// Highlight the nav link for the section in view
+const links = [...menu.querySelectorAll('a[href^="#"]')];
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === `#${entry.target.id}`));
   });
-});
+}, { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
